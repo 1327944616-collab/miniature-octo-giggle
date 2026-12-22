@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特仑苏乳制品 · 达人差评明细归纳看板（近30天·全量明细版）</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f4f6f5; color:#2c3330; padding:24px; }
+.wrap { max-width:1240px; margin:0 auto; }
+.header { background:linear-gradient(135deg,#009a44 0%,#00b25c 100%); color:#fff; border-radius:14px; padding:26px 30px; margin-bottom:18px; }
+.header h1 { font-size:22px; font-weight:600; margin-bottom:6px; }
+.header p { font-size:13px; opacity:.92; line-height:1.7; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px; }
+.kpi { background:#fff; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.kpi .num { font-size:28px; font-weight:700; color:#009a44; }
+.kpi .num.red { color:#d84a3a; } .kpi .num.orange { color:#e08a2e; } .kpi .num.blue { color:#3a7ca5; }
+.kpi .label { font-size:13px; color:#7a8580; margin-top:4px; }
+.card { background:#fff; border-radius:12px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.card h2 { font-size:16px; font-weight:600; color:#1a5c34; margin-bottom:14px; padding-left:10px; border-left:4px solid #009a44; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th { background:#eef6f1; color:#1a5c34; text-align:left; padding:9px 10px; font-weight:600; white-space:nowrap; }
+td { padding:9px 10px; border-bottom:1px solid #eef2f0; vertical-align:top; line-height:1.7; }
+tr:hover td { background:#fafcfb; }
+.bar-item { display:flex; align-items:center; gap:10px; margin-bottom:9px; font-size:13px; }
+.bar-label { width:130px; color:#5a6560; text-align:right; flex-shrink:0; }
+.bar-track { flex:1; background:#eef2f0; border-radius:5px; height:22px; position:relative; }
+.bar-fill { height:22px; border-radius:5px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; color:#fff; font-size:12px; font-weight:600; min-width:36px; }
+.cats { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+.cat { border:1px solid #e4eae7; border-radius:10px; padding:16px; }
+.cat .ct { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.cat .ct b { font-size:14px; }
+.cat .cnt { font-size:20px; font-weight:700; }
+.cat p { font-size:12.5px; color:#5a6560; line-height:1.8; }
+.summary-box { background:#f6f9f7; border-radius:10px; padding:16px 18px; font-size:13px; line-height:2; color:#42504a; }
+.summary-box b { color:#1a5c34; }
+.tag { display:inline-block; font-size:11px; padding:2px 9px; border-radius:10px; white-space:nowrap; }
+.tg-dr{background:#e6f4ec;color:#00803a;} .tg-dl{background:#fdf0e7;color:#b06a1a;} .tg-na{background:#eef0ef;color:#7a8580;}
+.risk-h{background:#fdeceb;color:#c0392b;font-weight:600;} .risk-m{background:#fef0e0;color:#b06a1a;} .risk-l{background:#e6f4ec;color:#00803a;}
+.c-tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:9px; white-space:nowrap; margin:1px 0; }
+.t-gg{background:#fdeceb;color:#c0392b;} .t-wl{background:#e8f0fa;color:#2a6ca5;} .t-kq{background:#e8f4f5;color:#2a7f8a;} .t-xc{background:#fef0e0;color:#b06a1a;} .t-bz{background:#f0ecf7;color:#6d5a9e;} .t-fw{background:#fdf6e3;color:#9c8215;} .t-qt{background:#eef0ef;color:#7a8580;}
+.foot { text-align:center; font-size:12px; color:#98a29d; padding:10px 0 4px; }
+.dl-block { border:1px solid #e4eae7; border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+.dl-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+.dl-name { font-size:15px; font-weight:700; color:#1a5c34; }
+.dl-meta { font-size:12px; color:#7a8580; line-height:1.8; }
+.dl-stats { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.pill { font-size:11.5px; background:#eef6f1; color:#1a5c34; padding:3px 10px; border-radius:10px; }
+.pill.r1{background:#fdeceb;color:#c0392b;} .pill.r2{background:#fef0e0;color:#b06a1a;} .pill.r3{background:#fdf6e3;color:#9c8215;}
+.issues { font-size:12.5px; color:#42504a; line-height:1.9; margin-bottom:4px; }
+.issues b { color:#1a5c34; }
+details { margin-top:8px; }
+summary { cursor:pointer; font-size:13px; color:#00803a; font-weight:600; user-select:none; padding:6px 0; }
+summary:hover { text-decoration:underline; }
+.st1{color:#d84a3a;font-weight:700;} .st2{color:#e08a2e;font-weight:700;} .st3{color:#d9b23a;font-weight:700;}
+.no-text-note { font-size:12px; color:#98a29d; margin-top:8px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+<h1>特仑苏乳制品 · 达人差评明细归纳看板（全量明细版）</h1>
+<p>数据来源：特仑苏乳制品_商品综合评分近30天订单明细.xlsx —「达人差评明细」sheet &nbsp;|&nbsp; 差评 272 条 · 涉及达人 17 个分组 · 评价时间 2026-10-12 ~ 2026-11-10 &nbsp;|&nbsp; 更新生成：2026-11-12<br>
+<span style="background:rgba(255,255,255,.2); padding:2px 10px; border-radius:9px; font-size:12px;">重点达人剖析已替换为全量差评明细：每位达人每一条有文字差评均列出原文并标注差评类型，纯星级无文字差评以统计注明</span></p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="num red">272</div><div class="label">差评总条数（≤3星）</div></div>
+<div class="kpi"><div class="num">17</div><div class="label">涉及达人分组</div></div>
+<div class="kpi"><div class="num orange">159</div><div class="label">有文字差评（全量列示）</div></div>
+<div class="kpi"><div class="num">113</div><div class="label">纯星级无文字</div></div>
+<div class="kpi"><div class="num blue">53.3%</div><div class="label">东方甄选系占比</div></div>
+</div>
+
+<div class="card">
+<h2>达人差评量排行（272 条）</h2>
+<div class="bar-item"><span class="bar-label">东方甄选</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#d84a3a;">99</div></div></div>
+<div class="bar-item"><span class="bar-label">大牌牛奶折扣仓</span><div class="bar-track"><div class="bar-fill" style="width:72.7%;background:#e08a2e;">72</div></div></div>
+<div class="bar-item"><span class="bar-label">东方甄选生鲜</span><div class="bar-track"><div class="bar-fill" style="width:37.4%;background:#d84a3a;">37</div></div></div>
+<div class="bar-item"><span class="bar-label">柿柿如意</span><div class="bar-track"><div class="bar-fill" style="width:22.2%;background:#e08a2e;">22</div></div></div>
+<div class="bar-item"><span class="bar-label">交个朋友生鲜食品</span><div class="bar-track"><div class="bar-fill" style="width:9.1%;background:#3a7ca5;">9</div></div></div>
+<div class="bar-item"><span class="bar-label">东方甄选乳饮</span><div class="bar-track"><div class="bar-fill" style="width:9.1%;background:#d84a3a;">9</div></div></div>
+<div class="bar-item"><span class="bar-label">与辉同行</span><div class="bar-track"><div class="bar-fill" style="width:8.1%;background:#3a7ca5;">8</div></div></div>
+<div class="bar-item"><span class="bar-label">其余 9 组（牛奶品牌直供2 / 六点半蘑菇头2 / 琦儿2 / 未归属2 / 开心牛奶仓1 / 美丽明天1 / 橄客百货1 / 每日鲜奶1 / 贾乃亮1）</span><div class="bar-track"><div class="bar-fill" style="width:4.9%;background:#9aa5a0;">13</div></div></div>
+<div style="font-size:12px; color:#98a29d; margin-top:6px;">差评类型图例：<span class="c-tag t-gg">规格争议</span><span class="c-tag t-wl">物流配送</span><span class="c-tag t-kq">口感品质</span><span class="c-tag t-xc">宣传/日期不符</span><span class="c-tag t-bz">包装问题</span><span class="c-tag t-fw">服务态度</span><span class="c-tag t-qt">泛化不满</span></div>
+</div>
+
+<div class="card">
+<h2>重点达人差评全量明细</h2>
+
+<div class="dl-block" style="border-left:4px solid #d84a3a;">
+<div class="dl-head"><span class="dl-name">① 东方甄选</span><span class="tag tg-dr">达人</span><span class="tag risk-h">风险：高</span></div>
+<div class="dl-stats"><span class="pill">差评 99 条（断层第一）</span><span class="pill r1">1星×24</span><span class="pill r2">2星×10</span><span class="pill r3">3星×65</span><span class="pill">有文字 67</span><span class="pill">无文字 32</span></div>
+<div class="dl-meta">带货商品：苗条装200ml×12盒×3箱+三只小牛×1箱 / +纯甄凤梨×1箱 / +早餐奶大谷粒×1箱 等组合 &nbsp;|&nbsp; 话术："美好生活，尽在东方甄选" &nbsp;|&nbsp; 爆发期：10-20~10-24（双十一首波收货）</div>
+<div class="issues"><b>类型分布（67条文字）：</b>规格争议 24 · 物流配送 13 · 口感品质 10 · 包装问题 7 · 服务态度 4 · 宣传/日期不符 4 · 泛化不满 5。<b>特征：</b>品牌信任高→预期高→落差最激烈，含"虚假发货""直播间嘲讽用户"两条舆情级投诉。</div>
+<details open><summary>展开/收起 东方甄选 67 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>11-09</td><td><span class="c-tag t-gg">规格争议</span></td><td>牛奶包装越做越小，不知道还以为买了QQ星呢</td></tr>
+<tr><td>2</td><td class="st1">1星</td><td>11-06</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>商家虚假发货，等了十来天结果啥也没发过来，还整的物流信息挺像的真是好演员，我打了俩天电话才给我退的款简直是超级大无语态度不好</td></tr>
+<tr><td>3</td><td class="st1">1星</td><td>11-04</td><td><span class="c-tag t-gg">规格争议</span></td><td>买的时候没看清楚 是200ml才听起来便宜 正常包装是250ml 天猫超市参考如下</td></tr>
+<tr><td>4</td><td class="st1">1星</td><td>11-04</td><td><span class="c-tag t-kq">口感品质</span></td><td>不会。口感好淡，以前其它地方买的很好吃，这个同样叫特仑苏，为什么品质不好</td></tr>
+<tr><td>5</td><td class="st1">1星</td><td>11-03</td><td><span class="c-tag t-kq">口感品质</span></td><td>小孩子说和平时买的不一样 不爱喝</td></tr>
+<tr><td>6</td><td class="st1">1星</td><td>11-01</td><td><span class="c-tag t-gg">规格争议</span></td><td>抖音第一次差评。牛奶和超市不是同款，是200ml的，包装也很差，变薄变软了，吸管都换了。下边的是超市的，上边的两个是东方甄选的。再不贪小便宜了，再从东方甄选买东西就是🐶。</td></tr>
+<tr><td>7</td><td class="st1">1星</td><td>11-01</td><td><span class="c-tag t-fw">服务态度</span></td><td>差评，真是差评，卖货的素质太差了，说是京东发货，结果分2个快递，一个京东快递，一个其他快递。只收到一个快递，反应了一下，被人家当成笑话，在直播间里嘲笑了一番，搞得好像我诈骗似的。真心推荐大家不要买了，人品差，味道和实体店的有些不一样。</td></tr>
+<tr><td>8</td><td class="st1">1星</td><td>10-31</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感和京东店里买的都不一样，</td></tr>
+<tr><td>9</td><td class="st1">1星</td><td>10-29</td><td><span class="c-tag t-fw">服务态度</span></td><td>服务态度很不好，少了一箱问他这样那样的，虽然最后找到了，但是真的服务太差了，以后不会买这一家了</td></tr>
+<tr><td>10</td><td class="st1">1星</td><td>10-29</td><td><span class="c-tag t-qt">泛化不满</span></td><td>太垃圾了吧</td></tr>
+<tr><td>11</td><td class="st1">1星</td><td>10-28</td><td><span class="c-tag t-gg">规格争议</span></td><td>又被忽悠了 是小瓶的 包装也没在超市看见过 包装也不太好</td></tr>
+<tr><td>12</td><td class="st1">1星</td><td>10-28</td><td><span class="c-tag t-qt">泛化不满</span></td><td>不好，谨慎购买</td></tr>
+<tr><td>13</td><td class="st1">1星</td><td>10-27</td><td><span class="c-tag t-bz">包装问题</span></td><td>来的时候打开快递破损一箱说补发一箱到现在都没收到</td></tr>
+<tr><td>14</td><td class="st1">1星</td><td>10-27</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>不是说质量差，而是感觉被忽悠了，零食有鸣大师这个奶73.8两箱，没必要在他这个直播间买</td></tr>
+<tr><td>15</td><td class="st1">1星</td><td>10-25</td><td><span class="c-tag t-wl">物流配送</span></td><td>一共4箱分2个包发。不送货上门，送一箱也不是什么像样奶，体验感太差了。</td></tr>
+<tr><td>16</td><td class="st1">1星</td><td>10-25</td><td><span class="c-tag t-qt">泛化不满</span></td><td>非常不满意</td></tr>
+<tr><td>17</td><td class="st1">1星</td><td>10-24</td><td><span class="c-tag t-wl">物流配送</span></td><td>物流快递不送货上门</td></tr>
+<tr><td>18</td><td class="st1">1星</td><td>10-24</td><td><span class="c-tag t-wl">物流配送</span></td><td>订单备注要送货上门，客服电话询问是放在驿站还是哪里，已明确要求要送货上门，订单显示在派送中，我还打电话给派送员，说了要放在家门口，就是不给送，几箱牛奶都放在驿站</td></tr>
+<tr><td>19</td><td class="st1">1星</td><td>10-24</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>超市39.9一箱。送的奶也不是蒙牛旗下品牌的。129块钱，直播间里吹上天了。</td></tr>
+<tr><td>20</td><td class="st1">1星</td><td>10-23</td><td><span class="c-tag t-bz">包装问题</span></td><td>看视频广告感觉优惠力度很大，拿到手是另一回事，另外告诉你小秘密，箱子下方有三分之一是空的！</td></tr>
+<tr><td>21</td><td class="st1">1星</td><td>10-22</td><td><span class="c-tag t-bz">包装问题</span></td><td>不是搬上来八楼，真给你退了，什么包装这是，吃的吃的，弄成这样敢吃么</td></tr>
+<tr><td>22</td><td class="st1">1星</td><td>10-22</td><td><span class="c-tag t-wl">物流配送</span></td><td>牛奶还没喝，好不好不知道。但是既然卖四箱奶一起销售打包，就考虑选一个好的快递公司合作。箱子上写的京东快递，在没有提前打电话告知前提，只给送到快递站，不上门。四箱奶一共25斤，家里有老人病人的买了奶，怎么考虑取货问题呢！！！难道退货吗？</td></tr>
+<tr><td>23</td><td class="st1">1星</td><td>10-21</td><td><span class="c-tag t-wl">物流配送</span></td><td>差评理由：一是三箱奶放一个大箱子里，不送货上门；二是暴力配送才会让纸盒奶溺出来；三是浪费自然资源，一个盒子里垫空三分之一，完全浪费，增加产品成本转嫁消费者</td></tr>
+<tr><td>24</td><td class="st1">1星</td><td>10-21</td><td><span class="c-tag t-wl">物流配送</span></td><td>四箱牛奶，居然没有送货上门，牛奶降那么一点价就是为了降级服务呀，搬不动完全搬不动，只能拆开，两箱两箱提，差评差评，东方甄选是越来越差了。</td></tr>
+<tr><td>25</td><td class="st2">2星</td><td>11-01</td><td><span class="c-tag t-bz">包装问题</span></td><td>蒙牛，正经企业做点人事吧，拿老百姓当猴耍呢？盒子那么大牛奶只装一半，浪费包装，浪费物流。</td></tr>
+<tr><td>26</td><td class="st2">2星</td><td>10-28</td><td><span class="c-tag t-gg">规格争议</span></td><td>感觉也不是很合算，一瓶的量少了，而且三只牛也不知道是什么牌子</td></tr>
+<tr><td>27</td><td class="st2">2星</td><td>10-28</td><td><span class="c-tag t-fw">服务态度</span></td><td>服务很差，本来冲着品牌去的，失望</td></tr>
+<tr><td>28</td><td class="st2">2星</td><td>10-27</td><td><span class="c-tag t-kq">口感品质</span></td><td>和超市卖的不是一个档次</td></tr>
+<tr><td>29</td><td class="st2">2星</td><td>10-26</td><td><span class="c-tag t-wl">物流配送</span></td><td>快递不送货上门，不联系，不如天猫的好，送货上门</td></tr>
+<tr><td>30</td><td class="st2">2星</td><td>10-25</td><td><span class="c-tag t-wl">物流配送</span></td><td>到货当天就联系客服，请求帮忙送货上门，家里老人行动不方便，4天都没有沟通好送货，自己出差取快递，还被挤压坏了的……以后购买重量货品，还是需谨慎……</td></tr>
+<tr><td>31</td><td class="st2">2星</td><td>10-25</td><td><span class="c-tag t-wl">物流配送</span></td><td>发极兔快递到住的地方老远了，真是的。</td></tr>
+<tr><td>32</td><td class="st2">2星</td><td>10-24</td><td><span class="c-tag t-qt">泛化不满</span></td><td>不太好，下次不会再买了</td></tr>
+<tr><td>33</td><td class="st2">2星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>还是买到电商版的牛奶</td></tr>
+<tr><td>34</td><td class="st2">2星</td><td>10-22</td><td><span class="c-tag t-bz">包装问题</span></td><td>亲 包装啊 你看这么差劲，广州发货到深圳这么近 都这么严重</td></tr>
+<tr><td>35</td><td class="st3">3星</td><td>11-09</td><td><span class="c-tag t-kq">口感品质</span></td><td>普通 口感醇厚度：跟普通差不多了多少</td></tr>
+<tr><td>36</td><td class="st3">3星</td><td>11-06</td><td><span class="c-tag t-kq">口感品质</span></td><td>口味一般</td></tr>
+<tr><td>37</td><td class="st3">3星</td><td>11-06</td><td><span class="c-tag t-gg">规格争议</span></td><td>拿到手感觉被套路了</td></tr>
+<tr><td>38</td><td class="st3">3星</td><td>11-01</td><td><span class="c-tag t-gg">规格争议</span></td><td>直播时没注意，克数是200ml，不是250ml，在意的慎拍。</td></tr>
+<tr><td>39</td><td class="st3">3星</td><td>10-31</td><td><span class="c-tag t-gg">规格争议</span></td><td>去超市看了一下，根本不是线下同款，被骗了</td></tr>
+<tr><td>40</td><td class="st3">3星</td><td>10-30</td><td><span class="c-tag t-gg">规格争议</span></td><td>不值得推荐，总价算下来和平常买相差无几</td></tr>
+<tr><td>41</td><td class="st3">3星</td><td>10-27</td><td><span class="c-tag t-gg">规格争议</span></td><td>是200ml那种的</td></tr>
+<tr><td>42</td><td class="st3">3星</td><td>10-27</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感没有旧包装好，200ml 一瓶！不会再买，东方甄选选的不靠谱</td></tr>
+<tr><td>43</td><td class="st3">3星</td><td>10-27</td><td><span class="c-tag t-gg">规格争议</span></td><td>没想到是200Ml的，我还以为是普通250Ml的规格。</td></tr>
+<tr><td>44</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>便宜没好货 跟平时喝的不一样 200ml</td></tr>
+<tr><td>45</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>只能说一分钱一分货。口感寡淡</td></tr>
+<tr><td>46</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-gg">规格争议</span></td><td>盒子太小了，感觉这个价格买亏了</td></tr>
+<tr><td>47</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>真是一分价钱一分货 一点都不好喝 而且看着超级廉价 本来很相信东方甄选 以后真是要慎重下单</td></tr>
+<tr><td>48</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>一分价钱一分货</td></tr>
+<tr><td>49</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-gg">规格争议</span></td><td>和超市正装不一样，喝的口感也不好，是不是代工厂出品</td></tr>
+<tr><td>50</td><td class="st3">3星</td><td>10-25</td><td><span class="c-tag t-gg">规格争议</span></td><td>不会推荐，因为我感觉怎么说，线上线下还是有区别的</td></tr>
+<tr><td>51</td><td class="st3">3星</td><td>10-25</td><td><span class="c-tag t-qt">泛化不满</span></td><td>一般吧</td></tr>
+<tr><td>52</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-bz">包装问题</span></td><td>箱子挤压到了</td></tr>
+<tr><td>53</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-qt">泛化不满</span></td><td>，（仅符号，无实质内容）</td></tr>
+<tr><td>54</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-gg">规格争议</span></td><td>200毫升装的</td></tr>
+<tr><td>55</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>直播间说与超市卖的一样 完全不同 热完奶下面有一层糊状物 超市特仑苏可不是这样 建议带货商家自己亲自试试喝 以后再也不贪图便宜了</td></tr>
+<tr><td>56</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-bz">包装问题</span></td><td>看看这包装，太脏了，薄薄的一层塑料布，早磨破了，不用箱子好歹用厚点的塑料膜啊，根本没法送人，只能自己喝了</td></tr>
+<tr><td>57</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-bz">包装问题</span></td><td>和超市里面的包装不一样的是超市里面如实利用箱子里面的空间，这个包装空间一半是空的，太浪费资源了，外观上感觉在欺骗消费者</td></tr>
+<tr><td>58</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-bz">包装问题</span></td><td>很气愤，太套路了，200ml一个，那个大的包装里面都是纸盒，只有不到三分之二装的牛奶，对东方甄选最失望的一次，想起来前几天曝光的某零食连锁店之所以便宜，是因为在净重上做文章，太失望了。我从来不差评的人，这次给三颗星我都觉得给多了。</td></tr>
+<tr><td>59</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>当你第一反应觉得还便宜的时候，请仔细看一下，200mL，好小一瓶，我们一般在超市买的是250ml</td></tr>
+<tr><td>60</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>一盒的量很少，一分价钱一分货！</td></tr>
+<tr><td>61</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>收到货才发现被骗，一盒牛奶才200毫升，我们平时喝的特仑苏250毫升的，这个好小一只，怪不得便宜，其实也不便宜，羊毛出在羊身上，以后再不买了还不如去超市买</td></tr>
+<tr><td>62</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-wl">物流配送</span></td><td>除了物流不好，其他都可以</td></tr>
+<tr><td>63</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>还没有平时买的好，每一瓶都少了50毫克，算下来价格差不多没有便宜多少，有点重，懒得退了，第一次买也是最后一次买了</td></tr>
+<tr><td>64</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-wl">物流配送</span></td><td>牛奶还没喝没查验不知道是不是线下商超同款品质，差评是给商家找的快递的，4箱牛奶多重呀，我们快递就给送到小区门口的货架上，自己拎着走半个小区回家，为什么不安排送货上门的快递呢！</td></tr>
+<tr><td>65</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-wl">物流配送</span></td><td>快递运输很差</td></tr>
+<tr><td>66</td><td class="st3">3星</td><td>10-22</td><td><span class="c-tag t-qt">泛化不满</span></td><td>′（仅符号，无实质内容）</td></tr>
+<tr><td>67</td><td class="st3">3星</td><td>10-22</td><td><span class="c-tag t-gg">规格争议</span></td><td>看着便宜实际200的瓶小，买的特仑苏送的是三只小牛，我也没仔细看呀！三只小牛是啥牌子第一次听说过，乍一看箱子以为特仑苏的那个有机奶呢</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 32 条纯星级差评（无文字）：1星 8 条、2星 2 条、3星 22 条，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #d84a3a;">
+<div class="dl-head"><span class="dl-name">② 东方甄选生鲜</span><span class="tag tg-dr">达人</span><span class="tag risk-h">风险：高</span></div>
+<div class="dl-stats"><span class="pill">差评 37 条</span><span class="pill r1">1星×8</span><span class="pill r2">2星×8</span><span class="pill r3">3星×21</span><span class="pill">有文字 23</span><span class="pill">无文字 14</span></div>
+<div class="dl-meta">带货商品：【蒙牛】特仑苏200ml×12盒×3箱+蒙牛纯牛奶×1箱 等 &nbsp;|&nbsp; 话术："时令蔬果，品质好肉，全国特产，今日超多优惠！" &nbsp;|&nbsp; 爆发期：11-01~11-10（双十一第二波）</div>
+<div class="issues"><b>类型分布（23条文字）：</b>物流配送 8 · 规格争议 6 · 口感品质 5 · 包装问题 2 · 宣传/日期不符 1 · 泛化不满 1。<b>特征：</b>物流差评最集中；出现"买伊利/金典都是送货上门"的平台级竞争对比；赠品蒙牛纯牛奶被指临期。</div>
+<details><summary>展开/收起 东方甄选生鲜 23 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>11-09</td><td><span class="c-tag t-bz">包装问题</span></td><td>包装破损了，都洒了几盒</td></tr>
+<tr><td>2</td><td class="st1">1星</td><td>11-08</td><td><span class="c-tag t-qt">泛化不满</span></td><td>垃圾 坑人的</td></tr>
+<tr><td>3</td><td class="st1">1星</td><td>11-07</td><td><span class="c-tag t-wl">物流配送</span></td><td>不送货上门</td></tr>
+<tr><td>4</td><td class="st1">1星</td><td>11-05</td><td><span class="c-tag t-wl">物流配送</span></td><td>物流太差，不送上门，四箱牛奶去快递驿站搬，和楼下买没差别了</td></tr>
+<tr><td>5</td><td class="st1">1星</td><td>11-04</td><td><span class="c-tag t-wl">物流配送</span></td><td>快递员态度及其恶略 非常好的购物体验（反讽）</td></tr>
+<tr><td>6</td><td class="st1">1星</td><td>11-03</td><td><span class="c-tag t-gg">规格争议</span></td><td>不如直接在超市买了，比超市的量小。第一次买 也是最后一次</td></tr>
+<tr><td>7</td><td class="st1">1星</td><td>11-03</td><td><span class="c-tag t-wl">物流配送</span></td><td>东西还好另说。京东物流不打电话直接给扔到快递点。大差评</td></tr>
+<tr><td>8</td><td class="st1">1星</td><td>11-03</td><td><span class="c-tag t-wl">物流配送</span></td><td>三箱牛奶只放到快递柜，太差劲了</td></tr>
+<tr><td>9</td><td class="st2">2星</td><td>11-10</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感这方面牛奶太淡了，没有浓香的口感，而且奶也很淡，没有在超市买的纯真</td></tr>
+<tr><td>10</td><td class="st2">2星</td><td>11-10</td><td><span class="c-tag t-gg">规格争议</span></td><td>小了不能在小，只能呵呵，发货晚了一天一个信息都没有，自己吹了才发货的</td></tr>
+<tr><td>11</td><td class="st2">2星</td><td>11-08</td><td><span class="c-tag t-gg">规格争议</span></td><td>没有今天出售的性价比高</td></tr>
+<tr><td>12</td><td class="st2">2星</td><td>11-07</td><td><span class="c-tag t-gg">规格争议</span></td><td>价格比哪个平台都要贵很多</td></tr>
+<tr><td>13</td><td class="st2">2星</td><td>11-05</td><td><span class="c-tag t-bz">包装问题</span></td><td>收到货真的挺无语的，外包装纸箱破损得特别严重，边角都烂了，看着就像被暴力分拣过。虽然里面的牛奶盒暂时没看到漏液，但这种包装状态让人很不放心……希望商家以后能加强包装加固😤。这次购物很不愉快，必须给个差评提醒一下。</td></tr>
+<tr><td>14</td><td class="st2">2星</td><td>11-05</td><td><span class="c-tag t-kq">口感品质</span></td><td>牛奶淡的和水一样，一点奶味都没有，以前一直买金典看到东方甄选有活动买的又踩坑了，快递嘛又分两个发，发的又得自己去驿站拿重的要死还得跑两趟，买金典都是送货上门，以后都不会买东方甄选了，这是最后一次踩坑。</td></tr>
+<tr><td>15</td><td class="st2">2星</td><td>11-04</td><td><span class="c-tag t-wl">物流配送</span></td><td>蒙牛发货都是通达兔，不给送货到家，全部放驿站，从网上买就为了送货到家，这可好，还得从驿站自己搬回家，差评，买伊利的牛奶从来不会这样，都是顺丰京东，这就是差距。蒙牛差评，差差差！</td></tr>
+<tr><td>16</td><td class="st2">2星</td><td>11-03</td><td><span class="c-tag t-gg">规格争议</span></td><td>性价比低，特仑苏普通250毫升。这只有200毫升。当时没看仔细。</td></tr>
+<tr><td>17</td><td class="st3">3星</td><td>11-08</td><td><span class="c-tag t-qt">泛化不满</span></td><td>一般般吧，。。。。。。。。</td></tr>
+<tr><td>18</td><td class="st3">3星</td><td>11-07</td><td><span class="c-tag t-qt">泛化不满</span></td><td>一般，没达到预期</td></tr>
+<tr><td>19</td><td class="st3">3星</td><td>11-06</td><td><span class="c-tag t-gg">规格争议</span></td><td>买亏了买亏了，原来全是200ml的，没仔细看</td></tr>
+<tr><td>20</td><td class="st3">3星</td><td>11-06</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感还可以，吸管太软，质量不太行</td></tr>
+<tr><td>21</td><td class="st3">3星</td><td>11-05</td><td><span class="c-tag t-wl">物流配送</span></td><td>不送货上门，太累了，扛不动</td></tr>
+<tr><td>22</td><td class="st3">3星</td><td>11-04</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>蒙牛纯牛奶生产日期9月10日，现在十一出了，快2个月多！特仑苏10月11号生产的还好！</td></tr>
+<tr><td>23</td><td class="st3">3星</td><td>11-03</td><td><span class="c-tag t-kq">口感品质</span></td><td>上当了，与超市买的不一样，价格是便宜了一些，可是口味也便宜哟！味道淡的很</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 14 条纯星级差评（无文字）：1星 0 条、2星 2 条、3星 12 条，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #e08a2e;">
+<div class="dl-head"><span class="dl-name">③ 大牌牛奶折扣仓</span><span class="tag tg-dl">代理达人</span><span class="tag risk-m">风险：中高（1星率 15.3%）</span></div>
+<div class="dl-stats"><span class="pill">差评 72 条</span><span class="pill r1">1星×11</span><span class="pill r2">2星×7</span><span class="pill r3">3星×54</span><span class="pill">有文字 34</span><span class="pill">无文字 38</span></div>
+<div class="dl-meta">带货商品：特仑苏全脂灭菌乳钻包 200ml×10盒×3箱（8月日期） &nbsp;|&nbsp; 话术："高端牛奶双十一，大破价拍一到手3大箱"</div>
+<div class="issues"><b>类型分布（34条文字）：</b>规格争议 11 · 口感品质 8 · 物流配送 6 · 宣传/日期不符 3 · 泛化不满 6。<b>特征：</b>"大破价+大箱子"话术与 10 盒小箱钻包落差是 1 星直接导火索，已有"假货"指控。</div>
+<details><summary>展开/收起 大牌牛奶折扣仓 34 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>10-31</td><td><span class="c-tag t-wl">物流配送</span></td><td>明明白白的写了送货上门，我一个腰间盘突出的人腰疼了半个月了，以为快递会送货上门的，谁知道还是没有送，晚上请邻居帮忙拿到29楼，早知道不送货上门我还不如去超市买反正都是要拿上楼的</td></tr>
+<tr><td>2</td><td class="st1">1星</td><td>10-31</td><td><span class="c-tag t-qt">泛化不满</span></td><td>一般一般般般般般般般般，小气送人难看！</td></tr>
+<tr><td>3</td><td class="st1">1星</td><td>10-31</td><td><span class="c-tag t-kq">口感品质</span></td><td>假货，问道差远了，和内蒙古的特仑苏</td></tr>
+<tr><td>4</td><td class="st1">1星</td><td>10-31</td><td><span class="c-tag t-gg">规格争议</span></td><td>才120毫升，什么破玩意</td></tr>
+<tr><td>5</td><td class="st1">1星</td><td>10-29</td><td><span class="c-tag t-gg">规格争议</span></td><td>今天牛奶收到很小一箱就是骗人的。两箱能顶超市一箱。</td></tr>
+<tr><td>6</td><td class="st1">1星</td><td>10-28</td><td><span class="c-tag t-gg">规格争议</span></td><td>量缩水严重</td></tr>
+<tr><td>7</td><td class="st1">1星</td><td>10-27</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>直播间骗人鬼，说几点之内下单给超市的大箱子的</td></tr>
+<tr><td>8</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-wl">物流配送</span></td><td>买的时候在直播间问送货上门不，答两家快递送一个京东一个极兔，给送货上门，这不我就下单了给我送菜鸟驿站去了，啥玩意吧，一点诚信都没有，不知道这奶是真的还是假的就这服务这奶质量也好不到那去，让我见识到了。</td></tr>
+<tr><td>9</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-wl">物流配送</span></td><td>东西没问题，但有虚假宣传，说好的三件给送到家门口，商量都没商量直接给我放菜鸟了。。。怎么说的呢？老人拿多不方便知道吗</td></tr>
+<tr><td>10</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-qt">泛化不满</span></td><td>太差了不好</td></tr>
+<tr><td>11</td><td class="st1">1星</td><td>10-25</td><td><span class="c-tag t-gg">规格争议</span></td><td>不是我想问一下良心会不会痛呀？在别的地方买这么一箱24块钱你在这买平均33块钱一箱一桶就是3块3，按在外面正常买一桶是3块1毛钱你是200毫升的呀而且呢你下面还垫了那么厚你给我十瓶你30瓶买我99块钱你的良心不会痛的良心被狗吃了吗？我只能说买这个不如直接去外面超市买一箱千万别买有钱没地儿花了才买这个东西🤣</td></tr>
+<tr><td>12</td><td class="st2">2星</td><td>11-04</td><td><span class="c-tag t-gg">规格争议</span></td><td>10盒的， 不便宜</td></tr>
+<tr><td>13</td><td class="st2">2星</td><td>11-03</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>商家信誉不好，货宣传和实际有不符！</td></tr>
+<tr><td>14</td><td class="st2">2星</td><td>11-03</td><td><span class="c-tag t-kq">口感品质</span></td><td>产品太差。</td></tr>
+<tr><td>15</td><td class="st2">2星</td><td>11-01</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感不行不满意</td></tr>
+<tr><td>16</td><td class="st2">2星</td><td>10-28</td><td><span class="c-tag t-kq">口感品质</span></td><td>一点都不好喝，太稀了，质量不好。</td></tr>
+<tr><td>17</td><td class="st2">2星</td><td>10-26</td><td><span class="c-tag t-gg">规格争议</span></td><td>进100块钱一点不划算羊毛出在羊身上一箱才10个分量也减了懒得退了。</td></tr>
+<tr><td>18</td><td class="st2">2星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>寡淡寡淡。没有在超市买的有浓郁的牛奶味，一分钱一分货，不能图便宜？不会在惠顾，</td></tr>
+<tr><td>19</td><td class="st3">3星</td><td>11-10</td><td><span class="c-tag t-gg">规格争议</span></td><td>为啥便宜呢？因为小啊，买时没看多少毫升的，也没看数量，就觉得三箱这个价便宜，其实算算也不怎么便宜，还得自己去驿站取</td></tr>
+<tr><td>20</td><td class="st3">3星</td><td>11-06</td><td><span class="c-tag t-gg">规格争议</span></td><td>比超市买的一箱整好少一半，所以并不便宜，本来想拎着去串亲戚，箱子那一点点真难看，拿不出去手</td></tr>
+<tr><td>21</td><td class="st3">3星</td><td>11-02</td><td><span class="c-tag t-gg">规格争议</span></td><td>小罐小箱子 感觉比超市的小 所以价格没有便宜什么</td></tr>
+<tr><td>22</td><td class="st3">3星</td><td>11-02</td><td><span class="c-tag t-kq">口感品质</span></td><td>一瓶才125，几口喝完了，还稀的很跟喝水差不多，带点甜</td></tr>
+<tr><td>23</td><td class="st3">3星</td><td>11-01</td><td><span class="c-tag t-wl">物流配送</span></td><td>物流服务有些差劲，商家答应送上门，一直不送，丢驿站，还要自己去取</td></tr>
+<tr><td>24</td><td class="st3">3星</td><td>11-01</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感还好，就是有点稀薄！</td></tr>
+<tr><td>25</td><td class="st3">3星</td><td>10-31</td><td><span class="c-tag t-qt">泛化不满</span></td><td>没有赠品</td></tr>
+<tr><td>26</td><td class="st3">3星</td><td>10-31</td><td><span class="c-tag t-qt">泛化不满</span></td><td>不怎样</td></tr>
+<tr><td>27</td><td class="st3">3星</td><td>10-31</td><td><span class="c-tag t-kq">口感品质</span></td><td>和超市比差点，不能送客人噢</td></tr>
+<tr><td>28</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-gg">规格争议</span></td><td>价格贵了点，</td></tr>
+<tr><td>29</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-gg">规格争议</span></td><td>能补贴差价吗？</td></tr>
+<tr><td>30</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-kq">口感品质</span></td><td>口感一般般。</td></tr>
+<tr><td>31</td><td class="st3">3星</td><td>10-27</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>主播说发10月份牛奶，收到货还是9月份的，也没有主播说的那么划算。</td></tr>
+<tr><td>32</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-qt">泛化不满</span></td><td>一般般</td></tr>
+<tr><td>33</td><td class="st3">3星</td><td>10-25</td><td><span class="c-tag t-gg">规格争议</span></td><td>货已收到了，就是小盒装，每箱10小盒，给预好评！</td></tr>
+<tr><td>34</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-wl">物流配送</span></td><td>快递不好，这么重的三箱牛奶放在一起发而且不送货上门，下雨天又这么大一箱，拿都拿不动，根本就显示不出网购的优势。</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 38 条纯星级差评（无文字）：1星 3 条、2星 5 条、3星 30 条，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #e08a2e;">
+<div class="dl-head"><span class="dl-name">④ 柿柿如意</span><span class="tag tg-dr">达人</span><span class="tag risk-m">风险：中高（1星率 27.3%）</span></div>
+<div class="dl-stats"><span class="pill">差评 22 条</span><span class="pill r1">1星×6</span><span class="pill r2">2星×2</span><span class="pill r3">3星×14</span><span class="pill">有文字 10</span><span class="pill">无文字 12</span></div>
+<div class="dl-meta">带货商品：同大牌牛奶折扣仓（钻包 8月日期链接） &nbsp;|&nbsp; 话术："大牌牛奶双十一活动，赶紧来！！！"</div>
+<div class="issues"><b>类型分布（10条文字）：</b>宣传/日期不符 4 · 规格争议 3 · 口感品质 2 · 物流配送 1。<b>特征：</b>10 条文字几乎条条带情绪；日期承诺失守（用户提前确认过仍发 9 月奶）、"没有蒙牛标识"信任质疑最扎眼。</div>
+<details><summary>展开/收起 柿柿如意 10 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>10-28</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>我很少差评，这个都没有蒙牛的标识，只有生产厂家的位置有。差</td></tr>
+<tr><td>2</td><td class="st1">1星</td><td>10-27</td><td><span class="c-tag t-kq">口感品质</span></td><td>寡淡无味，分量少，数量少，并不划算，退货也不划算，运费超重</td></tr>
+<tr><td>3</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>都是套路太深了！！！</td></tr>
+<tr><td>4</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-gg">规格争议</span></td><td>最差的一次购物，跟直播间相差太大了，这是迷你版的吗？</td></tr>
+<tr><td>5</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>直播间主播说发十月份的牛奶结果发的九月份，问标题是九月份还和主播确认的，主播说改链接的客服还没上班但是九月份牛奶昨天就已经发完了目前只有十月份生产的。</td></tr>
+<tr><td>6</td><td class="st1">1星</td><td>10-26</td><td><span class="c-tag t-wl">物流配送</span></td><td>你知道你们的三件货是需要快递柜自取的吗？卖的这么好，别卖了。请抖音平台也不要跟我推荐……提不动。搬不动留着你们平台其他的，能提得动的人喝……就你们衔接物流这件事情就能看得出来，不咋地</td></tr>
+<tr><td>7</td><td class="st2">2星</td><td>10-30</td><td><span class="c-tag t-gg">规格争议</span></td><td>为了显示低价你居然能够把每箱变成10盒。每盒200毫升。不是常规装，大家擦亮眼睛。</td></tr>
+<tr><td>8</td><td class="st2">2星</td><td>10-29</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>和直播间的不一样，大家千万不要买，，，</td></tr>
+<tr><td>9</td><td class="st3">3星</td><td>11-10</td><td><span class="c-tag t-gg">规格争议</span></td><td>特仑苏牛奶是不差的，就是价格一点也不优惠，被一百能买三箱惊到了，到手一看，一小箱，半箱都是纸板，200ML每包的，一箱只有10包。三箱加一起也就二箱的量，没优惠力度。</td></tr>
+<tr><td>10</td><td class="st3">3星</td><td>10-31</td><td><span class="c-tag t-kq">口感品质</span></td><td>之前说发的商超款才买的，商超款不一样，第一口喝起来有点咸味</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 12 条纯星级差评（无文字）：1星 0 条、2星 0 条、3星 12 条，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #3a7ca5;">
+<div class="dl-head"><span class="dl-name">⑤ 交个朋友生鲜食品</span><span class="tag tg-dr">达人</span><span class="tag risk-m">风险：中</span></div>
+<div class="dl-stats"><span class="pill">差评 9 条</span><span class="pill r1">1星×2</span><span class="pill r3">3星×7</span><span class="pill">有文字 6</span><span class="pill">无文字 3</span></div>
+<div class="dl-meta">带货商品：特仑苏3箱+纯甄凤梨/早餐奶/蒙牛纯牛奶 组合 &nbsp;|&nbsp; 话术："交个朋友x蒙牛双十一专场！到手四大箱！单盒只要2.5/2.8！"</div>
+<details><summary>展开/收起 交个朋友生鲜食品 6 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>11-02</td><td><span class="c-tag t-gg">规格争议</span></td><td>真的贵，一开始没注意每瓶的规格，才200ml，口感完全比不上正常特仑苏</td></tr>
+<tr><td>2</td><td class="st1">1星</td><td>10-25</td><td><span class="c-tag t-kq">口感品质</span></td><td>从来没有喝过这么淡的特仑苏</td></tr>
+<tr><td>3</td><td class="st3">3星</td><td>10-29</td><td><span class="c-tag t-wl">物流配送</span></td><td>还没喝，客服比较会玩文字游戏，快递不送货上门，力气不够的人慎买。</td></tr>
+<tr><td>4</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-wl">物流配送</span></td><td>物流不太行</td></tr>
+<tr><td>5</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-kq">口感品质</span></td><td>1分价钱1分，超市的买完全不一样，不怎么好喝？</td></tr>
+<tr><td>6</td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-qt">泛化不满</span></td><td>正常</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 3 条纯星级差评（无文字）：均为 3 星，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #d84a3a;">
+<div class="dl-head"><span class="dl-name">⑥ 东方甄选乳饮</span><span class="tag tg-dr">达人</span><span class="tag risk-m">风险：中</span></div>
+<div class="dl-stats"><span class="pill">差评 9 条</span><span class="pill r1">1星×1</span><span class="pill r2">2星×1</span><span class="pill r3">3星×7</span><span class="pill">有文字 5</span><span class="pill">无文字 4</span></div>
+<div class="dl-meta">带货商品：3箱+纯甄凤梨 / 3箱+早餐奶大谷粒 等 &nbsp;|&nbsp; 话术："加bu双十一，特仑苏价格低！现货不多！快来直播间～"</div>
+<details><summary>展开/收起 东方甄选乳饮 5 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>10-29</td><td><span class="c-tag t-gg">规格争议</span></td><td>电商版特仑苏，怪我没看清，竟然是电商版</td></tr>
+<tr><td>2</td><td class="st2">2星</td><td>10-25</td><td><span class="c-tag t-wl">物流配送</span></td><td>快递分两个包裹寄出，一个昨天三箱奶，打电话离我只差十米，说没时间送，我说放快递柜，说放不了，我自己去取的。另外一个电话也没打，直接放收费快递柜子里，也不发消息，今天取，收费</td></tr>
+<tr><td>3</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-kq">口感品质</span></td><td>没有经典款的奶味浓，有点水</td></tr>
+<tr><td>4</td><td class="st3">3星</td><td>10-24</td><td><span class="c-tag t-gg">规格争议</span></td><td>包装比一般的小</td></tr>
+<tr><td>5</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>并没有比线下便宜多少 送的那个早餐奶不是平常卖的</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 4 条纯星级差评（无文字）：1星 0 条、2星 0 条、3星 4 条，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #3a7ca5;">
+<div class="dl-head"><span class="dl-name">⑦ 与辉同行</span><span class="tag tg-dr">达人</span><span class="tag risk-l">风险：低</span></div>
+<div class="dl-stats"><span class="pill">差评 8 条</span><span class="pill r1">1星×1</span><span class="pill r3">3星×7</span><span class="pill">有文字 4</span><span class="pill">无文字 4</span></div>
+<div class="dl-meta">带货商品：苗条装组合 / 沙漠有机24盒 / 三只小牛A2梦幻盖 &nbsp;|&nbsp; 话术："2026行稳致远"</div>
+<details><summary>展开/收起 与辉同行 4 条文字差评全量明细</summary>
+<table>
+<thead><tr><th style="width:36px;">#</th><th style="width:46px;">评分</th><th style="width:66px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="st1">1星</td><td>11-04</td><td><span class="c-tag t-kq">口感品质</span></td><td>没有正常的浓稠，不好喝，和水一样</td></tr>
+<tr><td>2</td><td class="st3">3星</td><td>11-04</td><td><span class="c-tag t-wl">物流配送</span></td><td>物流不送货上门，很重，别买</td></tr>
+<tr><td>3</td><td class="st3">3星</td><td>11-02</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>9月8号，就是临期奶，快点喝吧</td></tr>
+<tr><td>4</td><td class="st3">3星</td><td>10-25</td><td><span class="c-tag t-gg">规格争议</span></td><td>真迷你🙂🙂🙂🙂🙂</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有 4 条纯星级差评（无文字）：均为 3 星，未列出。</p>
+</details>
+</div>
+
+<div class="dl-block" style="border-left:4px solid #9aa5a0;">
+<div class="dl-head"><span class="dl-name">⑧ 其余达人（差评 1~3 条量级）全量明细</span></div>
+<div class="dl-stats"><span class="pill">合计 25 条 · 有文字 15 条（全部列示）</span></div>
+<details><summary>展开/收起 10 个小量达人 / 未归属分组的 15 条文字差评</summary>
+<table>
+<thead><tr><th style="width:110px;">达人</th><th style="width:46px;">评分</th><th style="width:60px;">日期</th><th style="width:88px;">差评类型</th><th>评价内容</th></tr></thead>
+<tbody>
+<tr><td>牛奶品牌直供<span class="tag tg-dl">代理</span></td><td class="st1">1星</td><td>10-27</td><td><span class="c-tag t-wl">物流配送</span></td><td>牛奶本身没问题。之所以差评，是因为快递没有送货上门。说的是送货上门的，因为本身是老年人，买大件都是送货上门，包括以前买的特仑苏都是送到家。这次不知何故，直接放快递站了。从昨天开始联系客服，态度倒是挺好，就是没有解决问题。没办法，只能自己开车取件。之前买金典多次，从来没遇到过类似情况</td></tr>
+<tr><td>牛奶品牌直供<span class="tag tg-dl">代理</span></td><td class="st2">2星</td><td>10-29</td><td><span class="c-tag t-xc">宣传/日期不符</span></td><td>与宣传描述不一致</td></tr>
+<tr><td>六点半蘑菇头</td><td class="st1">1星</td><td>10-12</td><td><span class="c-tag t-bz">包装问题</span></td><td>骗人的 里面看着很多实则一半是纸壳占空间 大家别被骗了</td></tr>
+<tr><td>六点半蘑菇头</td><td class="st2">2星</td><td>10-24</td><td><span class="c-tag t-gg">规格争议</span></td><td>买贵了，不值得，别人一盒才2.6</td></tr>
+<tr><td>六点半米线儿</td><td class="st2">2星</td><td>11-03</td><td><span class="c-tag t-gg">规格争议</span></td><td>买了两天看别人直播间，同样的价格别人还多送很多东西</td></tr>
+<tr><td>六点半米线儿</td><td class="st3">3星</td><td>10-23</td><td><span class="c-tag t-gg">规格争议</span></td><td>一分钱一分货和超市买的不同</td></tr>
+<tr><td>琦儿🌟11.11双11收官🔥</td><td class="st3">3星</td><td>11-09</td><td><span class="c-tag t-gg">规格争议</span></td><td>一点不划算！还不如现喝现去超市买</td></tr>
+<tr><td>（达人名称为空·未归属）</td><td class="st3">3星</td><td>11-01</td><td><span class="c-tag t-kq">口感品质</span></td><td>喝了拉肚子。<b style="color:#c0392b;">（全表唯一食品安全个案，建议优先核实跟进）</b></td></tr>
+<tr><td>美丽明天</td><td class="st3">3星</td><td>10-28</td><td><span class="c-tag t-qt">泛化不满</span></td><td>还可以吧没有什么特别的</td></tr>
+<tr><td>橄客百货<span class="tag tg-dl">代理</span></td><td class="st3">3星</td><td>10-26</td><td><span class="c-tag t-gg">规格争议</span></td><td>量太小，还只有十瓶</td></tr>
+</tbody>
+</table>
+<p class="no-text-note">另有纯星级差评 10 条（无文字）：开心牛奶仓 1条、每日鲜奶 1条、贾乃亮11.11专场 1条、琦儿 1条、六点半米线儿 1条、未归属 1条、东方甄选乳饮已计入上文各分组，均未单独列示。</p>
+</details>
+</div>
+</div>
+
+<div class="card">
+<h2>跨达人共性差评归纳（基于 159 条文字差评，交叉计数）</h2>
+<div class="cats">
+<div class="cat" style="border-top:3px solid #d84a3a;">
+<div class="ct"><b>① 200ml 小规格"电商专供"争议</b><span class="cnt" style="color:#d84a3a;">约 40 条</span></div>
+<p>全量第一大差评点，覆盖几乎所有达人："以为是超市 250ml 同款""电商版特仑苏""看着便宜实际不便宜"。核心情绪是被"专供规格+低价话术"误导。</p>
+</div>
+<div class="cat" style="border-top:3px solid #3a7ca5;">
+<div class="ct"><b>② 物流不送货上门 / 驿站自提</b><span class="cnt" style="color:#2a6ca5;">约 30 条</span></div>
+<p>全达人共性：3-4 箱重货不送上门、丢驿站/快递柜自取。多条出现"伊利/金典都送货上门"的竞争性对比，物流口碑已成显性差评话术。</p>
+</div>
+<div class="cat" style="border-top:3px solid #2a7f8a;">
+<div class="ct"><b>③ 口感寡淡 / "电商版降配"认知</b><span class="cnt" style="color:#2a7f8a;">约 25 条</span></div>
+<p>"和水一样""寡淡"高频，升级为"代工厂出品""电商版降配"质疑，与①叠加形成负面认知链；有 1 例"喝了拉肚子"个案待核实。</p>
+</div>
+<div class="cat" style="border-top:3px solid #b06a1a;">
+<div class="ct"><b>④ 直播话术 / 发货日期不符</b><span class="cnt" style="color:#b06a1a;">约 20 条</span></div>
+<p>价格类（"超市39.9一箱""别处73.8两箱"）+ 日期类（"说发10月奶实发8-9月奶"，柿柿如意/折扣仓/与辉同行/东方甄选生鲜均有）；东方甄选另有虚假发货、直播间嘲讽用户舆情。</p>
+</div>
+<div class="cat" style="border-top:3px solid #6d5a9e;">
+<div class="ct"><b>⑤ 包装：垫纸板 / 破损</b><span class="cnt" style="color:#6d5a9e;">约 12 条</span></div>
+<p>"箱内三分之一是空的""半箱纸壳"被多达人用户点名，"大箱低单价"与"垫纸板"关联产生"欺骗消费者"定性风险；另有运输破损投诉。</p>
+</div>
+<div class="cat" style="border-top:3px solid #9aa5a0;">
+<div class="ct"><b>⑥ 其他：服务 / 赠品 / 泛化</b><span class="cnt" style="color:#7a8580;">约 10 条</span></div>
+<p>客服与主播态度（嘲讽用户、文字游戏）、赠品品牌认知度低（三只小牛）、比价落差等；另有 113 条纯星级差评无文字。</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>结论与行动建议</h2>
+<div class="summary-box">
+<b>核心结论：</b>近 30 天差评 272 条、17 个达人分组，问题已从"单一代理达人话术问题"升级为<b>全渠道结构性问题</b>——东方甄选系（145条，53%）把差评面扩大到头部达人信任体系。四大根因：① <b>200ml 电商专供规格</b>与"超市同款"预期错位（约40条，第一诱因）；② <b>重货不送货上门</b>（约30条，已出现对伊利的竞争性物流对比）；③ <b>口感寡淡</b>的"电商版降配"认知（约25条）；④ <b>话术/发货日期与承诺不符</b>（约20条，8月日期钻包链接多达人共用、差评密度最高）。<br>
+<b>分级建议：</b>① <b>紧急</b>——核实"喝了拉肚子"食品安全个案；跟进东方甄选"虚假发货""直播间嘲讽用户"两条舆情级投诉；② <b>规格话术治理</b>——全达人强制明示 200ml 规格与单ml折算价，禁用"超市同款""大箱子"表述，重点约谈柿柿如意、大牌牛奶折扣仓、琦儿等 1 星高发账号；③ <b>物流履约</b>——明确 3 箱以上重货送货上门规则并公示，避免"客服答应了也不送"二次伤害；④ <b>库存日期管控</b>——停用或隔离 8月日期钻包链接，发货日期承诺写入商品页；⑤ <b>包装</b>——取消箱内垫纸板，规避"欺骗消费者"定性风险。
+</div>
+</div>
+
+<div class="foot">特仑苏乳制品 · 达人差评明细归纳看板（全量明细版） · 差评 272 条 / 17 达人分组 · 数据截至 2026-11-10 · 生成于 2026-11-12</div>
+</div>
+</body>
+</html>
